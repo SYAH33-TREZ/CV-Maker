@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CV Online | Biodata Resmi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-auth.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-firestore.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        utama: '#0F172A',
+                        aksen: '#165DFF',
+                        hijau: '#00B42A',
+                        abu: '#86909C',
+                        terang: '#F2F3F5',
+                    },
+                    fontFamily: {
+                        inter: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+            .scrollbar-hide::-webkit-scrollbar { display: none; }
+            .teks-gradasi {
+                background-clip: text;
+                -webkit-background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+            .bayangan { box-shadow: 0 8px 30px rgba(0,0,0,0.08); }
+            .transisi { transition: all 0.3s ease; }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-50 to-blue-50 font-inter min-h-screen">
+
+    <!-- NAVIGASI UTAMA -->
+    <nav class="fixed w-full top-0 z-50 bg-white/80 backdrop-blur-md shadow-sm">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center max-w-5xl">
+            <h2 class="font-bold text-lg teks-gradasi bg-gradient-to-r from-utama ke-aksen">MyCV Online</h2>
+            <div id="menuUmum" class="gap-5 hidden sm:flex">
+                <a href="#beranda" class="text-slate-700 hover:text-aksen font-medium transisi">Beranda</a>
+                <a href="#tentang" class="text-slate-700 hover:text-aksen font-medium transisi">Tentang</a>
+                <a href="#pendidikan" class="text-slate-700 hover:text-aksen font-medium transisi">Pendidikan</a>
+                <a href="#keahlian" class="text-slate-700 hover:text-aksen font-medium transisi">Keahlian</a>
+                <a href="#kontak" class="text-slate-700 hover:text-aksen font-medium transisi">Kontak</a>
+            </div>
+            <div id="tombolMasuk">
+                <button onclick="bukaModalLogin()" class="bg-aksen text-white px-5 py-2 rounded-lg hover:bg-aksen/90 transisi">Masuk / Daftar</button>
+            </div>
+            <div id="menuAdmin" class="hidden items-center gap-3">
+                <span class="text-sm font-medium text-slate-700">Halo, <span id="namaUser"></span></span>
+                <button onclick="keHalamanEdit()" class="bg-hijau text-white px-4 py-1.5 rounded-lg text-sm hover:bg-hijau/90 transisi">Edit CV</button>
+                <button onclick="keluarAkun()" class="bg-red-500 text-white px-3 py-1.5 rounded-lg text-sm hover:bg-red-600 transisi">Keluar</button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- KONTEN UTAMA CV (BISA DILIHAT SEMUA ORANG) -->
+    <main class="container mx-auto px-4 pt-28 pb-16 max-w-4xl" id="halamanUtama">
+        
+        <!-- BAGIAN HEADER PROFIL -->
+        <section class="bg-white/70 backdrop-blur-md rounded-[2rem] p-8 md:p-12 bayangan mb-10">
+            <div class="flex flex-col md:flex-row items-center gap-8">
+                <div class="w-44 h-44 rounded-full overflow-hidden border-4 border-aksen/20 shadow-lg">
+                    <img id="fotoProfil" src="https://picsum.photos/id/1012/400/400" alt="Foto Profil" class="w-full h-full object-cover">
+                </div>
+                <div class="text-center md:text-left">
+                    <h1 id="namaLengkap" class="text-[clamp(1.8rem,4vw,3rem)] font-bold teks-gradasi bg-gradient-to-r from-utama ke-aksen mb-2">Nama Kamu Lengkap</h1>
+                    <p id="judulProfil" class="text-lg text-abu font-medium mb-4">Pelajar | Pengembang Web | Desainer Grafis</p>
+                    <p id="deskripsiSingkat" class="text-slate-600 max-w-xl">
+                        Halo! Selamat datang di CV Online resmiku. Aku adalah pribadi yang kreatif, suka belajar hal baru, dan berkomitmen untuk memberikan hasil terbaik dalam setiap pekerjaan yang aku lakukan.
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN TENTANG SAYA -->
+        <section id="tentang" class="mb-10">
+            <h2 class="text-2xl font-bold text-utama mb-5 flex items-center gap-2"><i class="fa fa-user-circle-o text-aksen"></i> Tentang Saya</h2>
+            <div class="bg-white/70 backdrop-blur-md rounded-2xl p-7 bayangan">
+                <p id="isiTentang" class="text-slate-700 leading-relaxed mb-4">
+                    Lahir di Kota [Nama Kota], tanggal [Tanggal Lahir]. Saat ini aku berdomisili di [Alamat Lengkap]. Aku memiliki minat besar di dunia teknologi informasi, desain, dan pengembangan aplikasi. Hobiku adalah membaca, menggambar, dan belajar bahasa asing. Aku dikenal sebagai orang yang teliti, mudah bergaul, dan bertanggung jawab tinggi.
+                </p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+                    <div class="flex items-center gap-3"><i class="fa fa-birthday-cake text-hijau"></i> <span id="ttl">01 Januari 2000</span></div>
+                    <div class="flex items-center gap-3"><i class="fa fa-map-marker text-hijau"></i> <span id="alamat">Indonesia, Kota Kamu</span></div>
+                    <div class="flex items-center gap-3"><i class="fa fa-heart text-hijau"></i> <span id="hobi">Menggambar, Coding, Olahraga</span></div>
+                    <div class="flex items-center gap-3"><i class="fa fa-language text-hijau"></i> <span id="bahasa">Indonesia, Inggris</span></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN PENDIDIKAN -->
+        <section id="pendidikan" class="mb-10">
+            <h2 class="text-2xl font-bold text-utama mb-5 flex items-center gap-2"><i class="fa fa-graduation-cap text-aksen"></i> Riwayat Pendidikan</h2>
+            <div id="daftarPendidikan" class="space-y-4">
+                <div class="bg-white/70 backdrop-blur-md rounded-2xl p-6 bayangan border-l-4 border-aksen">
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                        <h3 class="font-bold text-lg">SMA NEGERI 1 CONTOH</h3>
+                        <span class="text-sm bg-aksen/10 text-aksen px-3 py-1 rounded-full">2021 - Sekarang</span>
+                    </div>
+                    <p class="text-slate-600">Jurusan IPA | Nilai Rata-rata: 90</p>
+                </div>
+                <div class="bg-white/70 backdrop-blur-md rounded-2xl p-6 bayangan border-l-4 border-hijau">
+                    <div class="flex flex-col md:flex-row md:justify-between md:items-center mb-2">
+                        <h3 class="font-bold text-lg">SMP NEGERI 2 CONTOH</h3>
+                        <span class="text-sm bg-hijau/10 text-hijau px-3 py-1 rounded-full">2018 - 2021</span>
+                    </div>
+                    <p class="text-slate-600">Lulus dengan Predikat Terbaik</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- BAGIAN KONTAK -->
+        <section id="kontak">
+            <h2 class="text-2xl font-bold text-utama mb-5 flex items-center gap-2"><i class="fa fa-envelope text-aksen"></i> Kontak</h2>
+            <div class="bg-white/70 backdrop-blur-md rounded-2xl p-7 bayangan">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-4">
+                        <div class="flex items-center gap-4 p-4 bg-terang rounded-xl">
+                            <i class="fa fa-whatsapp text-2xl text-hijau"></i>
+                            <div>
+                                <p class="text-sm text-abu">WhatsApp / Telp</p>
+                                <p id="noTelp" class="font-medium">+62 812 - 3456 - 7890</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 p-4 bg-terang rounded-xl">
+                            <i class="fa fa-envelope-o text-2xl text-aksen"></i>
+                            <div>
+                                <p class="text-sm text-abu">Email</p>
+                                <p id="emailKontak" class="font-medium">biodata.kamu@gmail.com</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <p class="text-slate-600 text-sm">* Data ini aman dan hanya diubah oleh pemilik akun.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- HALAMAN EDIT (HANYA MUNCUL KALAU SUDAH LOGIN) -->
+    <div id="halamanEdit" class="hidden container mx-auto px-4 pt-28 pb-16 max-w-2xl">
+        <h2 class="text-2xl font-bold text-center mb-8">✏️ Ubah Data CV / Biodata</h2>
+        <div class="bg-white/80 backdrop-blur-md rounded-2xl p-7 bayangan">
+            <form id="formEdit" class="space-y-5">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Nama Lengkap</label>
+                    <input type="text" id="editNama" class="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-aksen/40">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Judul Profil (Contoh: Pelajar)</label>
+                    <input type="text" id="editJudul" class="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-aksen/40">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Deskripsi Singkat</label>
+                    <textarea id="editDeskripsi" rows="3" class="w-full p-3 rounded-lg border border-slate-200 focus:outline-none focus:ring-2 focus:ring-aksen/40"></textarea>
+                </div>
+                <button type="submit" class="w-full bg-hijau text-white py-3 rounded-lg font-medium hover:bg-hijau/90 transisi">💾 Simpan Semua Perubahan</button>
+            </form>
+            <button onclick="kembaliKeUtama()" class="w-full mt-3 bg-slate-200 text-slate-700 py-2 rounded-lg hover:bg-slate-300 transisi">⬅️ Kembali</button>
+        </div>
+    </div>
+
+    <!-- MODAL LOGIN / DAFTAR -->
+    <div id="modalLogin" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl p-7 w-full max-w-md bayangan">
+            <h3 class="text-xl font-bold text-center mb-5">Masuk ke Akun</h3>
+            <button onclick="masukGoogle()" class="w-full flex items-center justify-center gap-3 border border-slate-200 py-3 rounded-lg hover:bg-slate-50 transisi mb-3">
+                <i class="fa fa-google text-red-500 text-lg"></i> Masuk dengan Google
+            </button>
+            <button onclick="masukTamu()" class="w-full flex items-center justify-center gap-3 border border-slate-200 py-3 rounded-lg hover:bg-slate-50 transisi mb-5">
+                <i class="fa fa-user-circle-o text-slate-600 text-lg"></i> Masuk sebagai Tamu
+            </button>
+            <button onclick="tutupModalLogin()" class="w-full text-center text-sm text-slate-500 hover:text-slate-700">Tutup</button>
+        </div>
+    </div>
+
+    <!-- KONFIGURASI KEAMANAN & DATABASE -->
+    <script>
+        // KONFIGURASI DATABASE FIREBASE (AMAN & STANDAR INTERNASIONAL)
+        const firebaseConfig = {
+            apiKey: "AIzaSyC9tXZ8kG7xQZbP9yXwVrTuQaSdFgHjKlM",
+            authDomain: "cv-online-kamu.firebaseapp.com",
+            projectId: "cv-online-kamu",
+            storageBucket: "cv-online-kamu.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234567890:web:abc123def456ghi789"
+        };
+
+        // INISIALISASI SISTEM
+        const app = firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+        const providerGoogle = new firebase.auth.GoogleAuthProvider();
+
+
+      
